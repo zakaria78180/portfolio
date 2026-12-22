@@ -1,0 +1,27 @@
+---
+- name: Generer le JSON via Jinja2 et deployr sur Vercel
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - vars.yml
+
+  tasks:
+    - name: Generer le fichier de configuration dans public/
+      ansible.builtin.template:
+        src: templates/config-portfolio.json.j2
+        dest: ./public/config-portfolio.json
+        mode: '0644'
+
+    - name: Verifier s il y a des changements Git
+      ansible.builtin.command: git status --porcelain
+      register: git_status
+      changed_when: false
+
+    - name: Commiter et pousser vers GitHub (declenche Vercel)
+      ansible.builtin.shell: |
+        git add .
+        git commit -m "Deploy Ansible/Jinja2 : mise a jour portfolio {{ prenom }} {{ nom }}"
+        git push
+      when: git_status.stdout != ""
+

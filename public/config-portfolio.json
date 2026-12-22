@@ -1,0 +1,16 @@
+{
+  "auteur": {
+    "prenom": "Zakaria",
+    "nom": "Azirar",
+    "nom_complet": "Zakaria Azirar",
+    "poste": "Administrateur Systèmes & Réseaux / DevOps"
+ },
+ "contact": {
+   "service": "Web3Forms",
+   "access_key": "bb2e2132-614f-4453-a623-c5d5011c9896"
+ },
+ "deploiement": {
+   "plateforme": "Production Vercel",
+   "outil": "Ansible + Jinja2"
+ }
+}
