@@ -1,32 +1,53 @@
-import { ArrowDown, ArrowUpRight, AtSign, Github, MapPin, MoveUpRight, Terminal } from 'lucide-react'
+'use client'
+
+import { useState } from 'react'
+import { ArrowDown, ArrowUpRight, AtSign, MapPin, MoveUpRight, Terminal } from 'lucide-react'
 
 const skills = [
   { name: 'HTML & CSS', level: 95, label: 'Interface' },
   { name: 'JavaScript', level: 82, label: 'Développement' },
   { name: 'Python', level: 78, label: 'Automatisation' },
   { name: 'Ansible', level: 75, label: 'Infrastructure' },
+  { name: 'Linux', level: 75, label: 'Administration système' },
+  { name: 'Bash / Shell', level: 70, label: 'Ligne de commande' },
   { name: 'Jinja2', level: 70, label: 'Templating' },
 ]
 
+const terminalCommands = {
+  whoami: { command: 'whoami', output: 'zakaria-azirar', status: '' },
+  focus: { command: 'focus --list', output: 'web, automation, systems', status: '' },
+  linux: { command: 'linux --skills', output: 'users · permissions · services', status: '✓ Linux en pratique' },
+  deploy: { command: 'ansible-playbook deploy.yml', output: 'playbook complete', status: 'changed=0 failed=0' },
+}
+
+type TerminalCommand = keyof typeof terminalCommands
+
+type ProjectFilter = 'Tout' | 'Web' | 'Systèmes' | 'Automatisation'
+
 const projects = [
   {
-    number: '01', category: 'WEB · FRONT-END', title: 'Site vitrine futuriste',
+    filter: 'Web', number: '01', category: 'WEB · FRONT-END', title: 'Site vitrine futuriste',
     description: 'Une expérience web responsive pour donner une identité forte à une marque créative.',
     stack: ['HTML', 'CSS', 'JavaScript'], mark: 'WEB',
   },
   {
-    number: '02', category: 'SYSTÈMES · MONITORING', title: 'Dashboard système',
+    filter: 'Systèmes', number: '02', category: 'SYSTÈMES · MONITORING', title: 'Dashboard système',
     description: 'Une interface de supervision synthétique pour rendre les indicateurs système plus lisibles.',
     stack: ['HTML', 'CSS', 'UI'], mark: 'SYS',
   },
   {
-    number: '03', category: 'AUTOMATISATION · DEVOPS', title: 'Générateur Ansible',
+    filter: 'Automatisation', number: '03', category: 'AUTOMATISATION · DEVOPS', title: 'Générateur Ansible',
     description: 'Un outil Python qui génère des playbooks Ansible à partir de données et de templates Jinja2.',
     stack: ['Python', 'Ansible', 'Jinja2'], mark: 'AUT',
   },
 ]
 
 export function Portfolio() {
+  const [terminalCommand, setTerminalCommand] = useState<TerminalCommand>('deploy')
+  const [projectFilter, setProjectFilter] = useState<ProjectFilter>('Tout')
+  const currentTerminal = terminalCommands[terminalCommand]
+  const visibleProjects = projects.filter((project) => projectFilter === 'Tout' || project.filter === projectFilter)
+
   return (
     <main>
       <header className="site-header">
@@ -49,7 +70,7 @@ export function Portfolio() {
           <div className="art-index">FIG. 01 <span>— STACK / SYSTEMS</span></div>
           <div className="terminal-window">
             <div className="terminal-top"><div className="window-dots"><i /><i /><i /></div><span>zakaria@portfolio: ~</span><span className="terminal-menu">···</span></div>
-            <div className="terminal-body"><p><span className="terminal-muted">$</span> whoami</p><p className="terminal-output">zakaria-azirar</p><p><span className="terminal-muted">$</span> focus --list</p><p className="terminal-output">web, automation, systems</p><p><span className="terminal-muted">$</span> ansible-playbook deploy.yml</p><p className="terminal-success">✓ playbook complete <span>changed=0 failed=0</span></p><p className="terminal-prompt"><span className="terminal-muted">$</span> <i /></p></div>
+            <div className="terminal-body"><p><span className="terminal-muted">$</span> {currentTerminal.command}</p><p className="terminal-output">{currentTerminal.output}</p>{currentTerminal.status && <p className="terminal-success">✓ {currentTerminal.status}</p>}<p className="terminal-prompt"><span className="terminal-muted">$</span> <i /></p><div className="terminal-controls" role="group" aria-label="Choisir une commande du terminal">{(Object.keys(terminalCommands) as TerminalCommand[]).map((command) => <button type="button" key={command} onClick={() => setTerminalCommand(command)} aria-pressed={terminalCommand === command}>{command}</button>)}</div></div>
           </div>
           <div className="art-stamp"><Terminal size={17} /><span>THINK<br />AUTOMATE<br />DEPLOY</span></div>
           <div className="art-caption">BUILDING WITH PURPOSE<br /><span>48°46&apos;N · 2°02&apos;E</span></div>
@@ -72,7 +93,8 @@ export function Portfolio() {
       <section className="projects-section section-wrap" id="projets">
         <div className="section-label"><span>03</span> SÉLECTION DE PROJETS</div>
         <div className="projects-heading"><div><p className="section-overline">DU CONCRET, PAS QUE DES IDÉES.</p><h2>Ce que j’ai <em>construit.</em></h2></div><p>Trois terrains d’expérimentation,<br />une même envie : rendre les choses plus simples.</p></div>
-        <div className="project-list">{projects.map((project) => <article className="project-card" key={project.number}><div className="project-number">{project.number}</div><div className="project-visual" aria-hidden="true"><span>{project.mark}</span><div className="visual-grid" /></div><div className="project-info"><p className="project-category">{project.category}</p><h3>{project.title}</h3><p className="project-description">{project.description}</p><div className="project-tags">{project.stack.map((tag) => <span key={tag}>{tag}</span>)}</div></div><div className="project-cta" aria-label="Projet présenté"><ArrowUpRight size={19} /></div></article>)}</div>
+        <div className="project-filters" role="group" aria-label="Filtrer les projets">{(['Tout', 'Web', 'Systèmes', 'Automatisation'] as ProjectFilter[]).map((filter) => <button type="button" key={filter} className={projectFilter === filter ? 'project-filter active' : 'project-filter'} aria-pressed={projectFilter === filter} onClick={() => setProjectFilter(filter)}>{filter}<span>{filter === 'Tout' ? projects.length : projects.filter((project) => project.filter === filter).length}</span></button>)}</div>
+        <div className="project-list" aria-live="polite">{visibleProjects.map((project) => <article className="project-card" key={project.number}><div className="project-number">{project.number}</div><div className="project-visual" aria-hidden="true"><span>{project.mark}</span><div className="visual-grid" /></div><div className="project-info"><p className="project-category">{project.category}</p><h3>{project.title}</h3><p className="project-description">{project.description}</p><div className="project-tags">{project.stack.map((tag) => <span key={tag}>{tag}</span>)}</div></div><div className="project-cta" aria-hidden="true"><ArrowUpRight size={19} /></div></article>)}</div>
         <p className="project-footnote">Les projets sont présentés à titre de portfolio. Les liens vers les dépôts pourront être ajoutés ici.</p>
       </section>
 
