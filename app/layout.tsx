@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Zakaria Azirar — Portfolio Système & DevOps',
-  description: 'Portfolio de Zakaria Azirar, étudiant Bac+3/4 en administration système & DevOps à Montigny-le-Bretonneux. Web, automatisation et infrastructure.',
+  title: 'Zakaria Azirar — Stage Administrateur Système DevOps',
+  description: 'Découvrez le parcours de Zakaria Azirar : BTS SIO, préparation au titre Administrateur Système DevOps, expériences en maintenance informatique, support et développement web. Recherche de stage dans les Yvelines et en Île-de-France.',
   generator: 'v0.app',
   icons: {
     icon: [

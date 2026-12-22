@@ -1,5 +1,7 @@
 import { Portfolio } from '@/components/portfolio'
+import { getPortfolioContent } from '@/lib/cms'
 
-export default function Page() {
-  return <Portfolio />
+export default async function Page() {
+  const content = await getPortfolioContent()
+  return <Portfolio content={content} />
 }
