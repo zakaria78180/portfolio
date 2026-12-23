@@ -1,0 +1,69 @@
+---
+- name: Generer les donnees du portfolio via Jinja2
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - vars.yml
+
+  tasks:
+    - name: Generer le fichier de configuration JSON
+      ansible.builtin.template:
+        src: templates/config-portfolio.json.j2
+        dest: ./public/config-portfolio.json
+        mode: '0644'
+
+- name: Deployer le portfolio sombre sur node1 et node2
+  hosts: managed
+  become: true
+
+  tasks:
+    - name: Arreter l ancien service Next.js vide
+      ansible.builtin.systemd:
+        name: portfolio
+        state: stopped
+        enabled: false
+      ignore_errors: true
+
+    - name: Installer wget sur les serveurs
+      ansible.builtin.apt:
+        name: wget
+        state: present
+
+    - name: Remettre la configuration standard Apache2 sur node1
+      when: inventory_hostname == 'node1'
+      ansible.builtin.shell: |
+        cat > /etc/apache2/sites-available/000-default.conf <<'APACHE'
+        <VirtualHost *:80>
+            DocumentRoot /var/www/html
+        </VirtualHost>
+        APACHE
+        systemctl restart apache2
+
+    - name: Remettre la configuration standard Nginx sur node2
+      when: inventory_hostname == 'node2'
+      ansible.builtin.shell: |
+        cat > /etc/nginx/sites-available/default <<'NGINX'
+        server {
+            listen 80 default_server;
+            root /var/www/html;
+            index index.html;
+            location / {
+                try_files $uri $uri/ =404;
+            }
+        }
+        NGINX
+        systemctl restart nginx
+
+    - name: Telecharger le site complet depuis votre sous-domaine vers /var/www/html
+      ansible.builtin.shell: |
+        rm -rf /var/www/html/*
+        SITE="portfolio-zakaria-azirar"
+        wget --mirror --convert-links --adjust-extension --page-requisites --no-parent -nH -P /var/www/html "https://${SITE}.vercel.app/"
+      ignore_errors: true
+
+    - name: Copier le fichier JSON genere par Jinja2 sur les serveurs
+      ansible.builtin.copy:
+        src: ./public/config-portfolio.json
+        dest: /var/www/html/config-portfolio.json
+        mode: '0644'
